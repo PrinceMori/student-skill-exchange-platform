@@ -1,0 +1,295 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}My Skills{% endblock %}
+
+{% block content %}
+
+<style>
+.skills-container {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+.skills-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.skills-header h1 {
+    color: #1e3a8a;
+    margin: 0;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-buttons a {
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+}
+
+.dashboard-btn {
+    background: #2563eb;
+}
+
+.logout-btn {
+    background: #dc2626;
+}
+
+.form-container {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+    margin-bottom: 25px;
+}
+
+.form-container h2 {
+    color: #1e40af;
+    margin-top: 0;
+}
+
+.form-container label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+}
+
+.form-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.small-btn {
+    display: inline-block;
+    padding: 8px 13px;
+    text-decoration: none;
+    border-radius: 6px;
+    color: white;
+}
+
+.danger {
+    background: #dc2626;
+}
+
+.error {
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.empty-message {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    color: #64748b;
+}
+
+@media (max-width: 650px) {
+    .skills-container {
+        padding: 12px;
+        margin: 15px auto;
+    }
+
+    .skills-header {
+        align-items: flex-start;
+    }
+
+    .skills-header h1 {
+        font-size: 24px;
+    }
+
+    .nav-buttons {
+        width: 100%;
+    }
+
+    .nav-buttons a {
+        flex: 1;
+        text-align: center;
+        padding: 11px 8px;
+        font-size: 14px;
+    }
+
+    .form-container {
+        padding: 16px;
+    }
+
+    .form-container h2 {
+        font-size: 20px;
+    }
+
+    .btn {
+        min-height: 45px;
+    }
+}
+</style>
+
+<div class="skills-container">
+
+    <div class="skills-header">
+
+        <h1>Manage My Skills 🎓</h1>
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('dashboard') }}" class="dashboard-btn">
+                🏠 Dashboard
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                🚪 Logout
+            </a>
+        </div>
+
+    </div>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <div class="form-container">
+
+        <h2>Add Skill</h2>
+
+        <form method="POST">
+
+            <label>Select Skill</label>
+
+            <select name="skill_id" required>
+                <option value="">Select Skill</option>
+
+                {% for skill in all_skills %}
+                    <option value="{{ skill.id }}">
+                        {{ skill.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Skill Type</label>
+
+            <select name="skill_type" required>
+                <option value="">Select Type</option>
+                <option value="teach">I Can Teach</option>
+                <option value="learn">I Want To Learn</option>
+            </select>
+
+            <button type="submit" class="btn">
+                ➕ Add Skill
+            </button>
+
+        </form>
+
+    </div>
+
+    <h2>My Skills</h2>
+
+    {% if my_skills %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Skill</th>
+                        <th>Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for skill in my_skills %}
+                        <tr>
+                            <td>{{ skill.name }}</td>
+
+                            <td>
+                                {% if skill.skill_type == "teach" %}
+                                    I Can Teach
+                                {% else %}
+                                    I Want To Learn
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="small-btn danger"
+                                    href="{{ url_for('delete_skill', skill_id=skill.id) }}"
+                                    onclick="return confirm('Are you sure you want to delete this skill?');"
+                                >
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            You have not added any skills yet.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

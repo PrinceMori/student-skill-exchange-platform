@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Profile
+{% endblock %}
+
+{% block content %}
+
+<div class="form-container wide">
+
+    <h2>
+        My Profile
+    </h2>
+
+
+    {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    {% if student %}
+
+    <form method="POST">
+
+        <label>
+            Name
+        </label>
+
+        <input
+            type="text"
+            name="name"
+            value="{{ student.name }}"
+            required
+        >
+
+
+        <label>
+            Email
+        </label>
+
+        <input
+            type="email"
+            value="{{ student.email }}"
+            disabled
+        >
+
+
+        <label>
+            Mobile
+        </label>
+
+        <input
+            type="text"
+            name="mobile"
+            value="{{ student.mobile }}"
+            required
+        >
+
+
+        <label>
+            College
+        </label>
+
+        <input
+            type="text"
+            name="college"
+            value="{{ student.college or '' }}"
+        >
+
+
+        <label>
+            Course
+        </label>
+
+        <input
+            type="text"
+            name="course"
+            value="{{ student.course or '' }}"
+        >
+
+
+        <label>
+            Semester
+        </label>
+
+        <input
+            type="text"
+            name="semester"
+            value="{{ student.semester or '' }}"
+        >
+
+
+        <label>
+            Bio
+        </label>
+
+        <textarea
+            name="bio"
+            rows="5">{{ student.bio or '' }}</textarea>
+
+
+        <button
+            type="submit"
+            class="btn">
+            Update Profile
+        </button>
+
+    </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

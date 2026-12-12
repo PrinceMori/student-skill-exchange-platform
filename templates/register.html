@@ -1,0 +1,244 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<style>
+.register-wrapper {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px 15px;
+}
+
+.register-box {
+    width: 100%;
+    max-width: 650px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 30px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+}
+
+.register-box h1 {
+    text-align: center;
+    font-size: 28px;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.register-description {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.input-group {
+    margin-bottom: 17px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+    color: #333;
+}
+
+.input-group label span {
+    color: red;
+}
+
+.input-group input,
+.input-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+    outline: none;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    border-color: #2563eb;
+}
+
+.input-group textarea {
+    resize: vertical;
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.register-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.register-btn:hover {
+    background: #1d4ed8;
+}
+
+.error-box {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #555;
+}
+
+.login-link a {
+    color: #2563eb;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Mobile Responsive */
+@media (max-width: 650px) {
+    .register-wrapper {
+        padding: 15px 10px;
+    }
+
+    .register-box {
+        padding: 20px 16px;
+        border-radius: 10px;
+    }
+
+    .register-box h1 {
+        font-size: 23px;
+    }
+
+    .register-description {
+        font-size: 14px;
+    }
+
+    .two-column {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .input-group {
+        margin-bottom: 14px;
+    }
+
+    .input-group input,
+    .input-group textarea {
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .register-btn {
+        min-height: 48px;
+    }
+}
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-box">
+
+        <h1>Create Student Account</h1>
+
+        <p class="register-description">
+            Join Student Skill Exchange and start learning & teaching.
+        </p>
+
+        {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <div class="input-group">
+                <label for="name">Full Name <span>*</span></label>
+                <input type="text" id="name" name="name"
+                       placeholder="Enter your full name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email <span>*</span></label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label for="mobile">Mobile <span>*</span></label>
+                <input type="text" id="mobile" name="mobile"
+                       placeholder="Enter your mobile number" required>
+            </div>
+
+            <div class="input-group">
+                <label for="college">College</label>
+                <input type="text" id="college" name="college"
+                       placeholder="Enter your college name">
+            </div>
+
+            <div class="two-column">
+
+                <div class="input-group">
+                    <label for="course">Course</label>
+                    <input type="text" id="course" name="course"
+                           placeholder="e.g. BCA">
+                </div>
+
+                <div class="input-group">
+                    <label for="semester">Semester</label>
+                    <input type="text" id="semester" name="semester"
+                           placeholder="e.g. 5th">
+                </div>
+
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password <span>*</span></label>
+                <input type="password" id="password" name="password"
+                       placeholder="Create a password" required>
+            </div>
+
+            <div class="input-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4"
+                          placeholder="Tell us something about yourself"></textarea>
+            </div>
+
+            <button type="submit" class="register-btn">
+                Register
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

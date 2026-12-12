@@ -1,0 +1,334 @@
+
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<style>
+.notification-container {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.notification-header {
+    background: linear-gradient(120deg, #1e40af, #3b82f6);
+    color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+.notification-header h1 {
+    color: white;
+    margin: 0 0 8px;
+}
+
+.notification-header p {
+    margin: 0;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.nav-buttons a {
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.dashboard-btn {
+    background: white;
+    color: #1e40af;
+}
+
+.logout-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.notification-card {
+    background: white;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+.notification-card h3 {
+    color: #1e3a8a;
+    margin-top: 0;
+}
+
+.notification-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.accepted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.completed {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.notification-empty {
+    padding: 30px;
+    border: 1px dashed #bfdbfe;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.notification-buttons {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.notification-buttons form {
+    margin: 0;
+}
+
+.notification-buttons .btn {
+    display: inline-block;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.accept-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.reject-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.chat-btn {
+    background: #2563eb;
+    color: white;
+}
+
+@media (max-width: 650px) {
+    .notification-container {
+        padding: 10px;
+        margin: 15px auto;
+    }
+
+    .notification-header {
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    .notification-header h1 {
+        font-size: 24px;
+    }
+
+    .notification-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .nav-buttons a {
+        flex: 1;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .notification-card {
+        padding: 16px;
+    }
+
+    .notification-card h3 {
+        font-size: 18px;
+    }
+
+    .notification-card p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .notification-buttons {
+        flex-direction: column;
+    }
+
+    .notification-buttons form,
+    .notification-buttons .btn {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="notification-container">
+
+    <div class="notification-header">
+
+        <h1>🔔 Notifications</h1>
+        <p>Your exchange requests and their latest status.</p>
+
+        <div class="nav-buttons">
+
+            <a class="dashboard-btn" href="{{ url_for('dashboard') }}">
+                🏠 Dashboard
+            </a>
+
+            <a class="logout-btn" href="{{ url_for('logout') }}">
+                🚪 Logout
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if notifications %}
+
+        {% for item in notifications %}
+
+            <div class="notification-card">
+
+                {% if item.receiver_id == session.get('user_id') %}
+
+                    {% if item.status == 'pending' %}
+                        <h3>📩 New Exchange Request</h3>
+                    {% elif item.status == 'accepted' %}
+                        <h3>✅ You Accepted an Exchange</h3>
+                    {% elif item.status == 'rejected' %}
+                        <h3>❌ Exchange Request Rejected</h3>
+                    {% else %}
+                        <h3>🎉 Exchange Update</h3>
+                    {% endif %}
+
+                    <p><strong>From:</strong> {{ item.sender_name }}</p>
+                    <p><strong>To:</strong> You</p>
+
+                {% else %}
+
+                    {% if item.status == 'pending' %}
+                        <h3>📤 Request Sent</h3>
+                    {% elif item.status == 'accepted' %}
+                        <h3>✅ Your Request Accepted</h3>
+                    {% elif item.status == 'rejected' %}
+                        <h3>❌ Your Request Rejected</h3>
+                    {% else %}
+                        <h3>🎉 Exchange Update</h3>
+                    {% endif %}
+
+                    <p><strong>To:</strong> {{ item.receiver_name }}</p>
+                    <p><strong>From:</strong> You</p>
+
+                {% endif %}
+
+                <p>
+                    <strong>Teaching Skill:</strong>
+                    {{ item.teach_skill }}
+                </p>
+
+                <p>
+                    <strong>Learning Skill:</strong>
+                    {{ item.learn_skill }}
+                </p>
+
+                {% if item.message %}
+                    <p><strong>Message:</strong> {{ item.message }}</p>
+                {% endif %}
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="notification-status {{ item.status }}">
+                        {{ item.status|capitalize }}
+                    </span>
+                </p>
+
+                <p><small>{{ item.created_at }}</small></p>
+
+                <div class="notification-buttons">
+
+                    {% if item.receiver_id == session.get('user_id') and item.status == 'pending' %}
+
+                        <form method="POST"
+                              action="{{ url_for('request_action', request_id=item.id, action='accepted') }}">
+                            <button class="btn accept-btn" type="submit">
+                                Accept
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('request_action', request_id=item.id, action='rejected') }}">
+                            <button class="btn reject-btn" type="submit">
+                                Reject
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                    {% if item.status in ['accepted', 'completed'] %}
+
+                        {% if item.sender_id == session.get('user_id') %}
+
+                            <a class="btn chat-btn"
+                               href="{{ url_for('chat', receiver_id=item.receiver_id) }}">
+                                💬 Open Chat
+                            </a>
+
+                        {% else %}
+
+                            <a class="btn chat-btn"
+                               href="{{ url_for('chat', receiver_id=item.sender_id) }}">
+                                💬 Open Chat
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="notification-empty">
+            <h3>🔔 No Notifications Yet</h3>
+            <p>Exchange requests will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

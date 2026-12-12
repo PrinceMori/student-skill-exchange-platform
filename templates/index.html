@@ -1,0 +1,220 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Home - Student Skill Exchange
+{% endblock %}
+
+{% block content %}
+
+<style>
+.hero {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 75px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #2563eb, #6d28d9);
+    color: white;
+    border-radius: 15px;
+    margin: 20px auto;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 19px;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.hero-buttons .btn {
+    display: inline-block;
+    padding: 13px 25px;
+    background: white;
+    color: #2563eb;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.hero-buttons .btn:hover {
+    background: #e5e7eb;
+}
+
+.hero-buttons .btn.secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.hero-buttons .btn.secondary:hover {
+    background: white;
+    color: #2563eb;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin: 35px auto;
+    width: 100%;
+}
+
+.features .card {
+    box-sizing: border-box;
+    background: white;
+    padding: 28px 22px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+}
+
+.features .card h3 {
+    color: #2563eb;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.features .card p {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .hero {
+        padding: 55px 18px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .hero {
+        padding: 40px 18px;
+        margin: 15px auto;
+        border-radius: 10px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 260px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin: 20px auto;
+    }
+
+    .features .card {
+        padding: 22px 18px;
+    }
+
+    .features .card h3 {
+        font-size: 21px;
+    }
+
+    .features .card p {
+        font-size: 14px;
+    }
+}
+</style>
+
+<section class="hero">
+
+    <h1>Student Skill Exchange</h1>
+
+    <p>
+        Exchange Skills. Learn Together. Grow Together.
+    </p>
+
+    <div class="hero-buttons">
+
+        {% if session.get('user_id') %}
+
+            <a class="btn"
+               href="{{ url_for('dashboard') }}">
+                Go to Dashboard
+            </a>
+
+        {% else %}
+
+            <a class="btn"
+               href="{{ url_for('register') }}">
+                Get Started
+            </a>
+
+            <a class="btn secondary"
+               href="{{ url_for('login') }}">
+                Login
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<section class="features">
+
+    <div class="card">
+        <h3>Learn</h3>
+        <p>
+            Find students who can teach the skills
+            you want to learn.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Teach</h3>
+        <p>
+            Share your knowledge and help other students.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Exchange</h3>
+        <p>
+            Connect with students and exchange skills.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

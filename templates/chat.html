@@ -1,0 +1,466 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chat{% endblock %}
+
+{% block content %}
+
+<style>
+.chat-container {
+    width: 100%;
+    max-width: 850px;
+    margin: 25px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.chat-header {
+    background: #2563eb;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.chat-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+    border: 2px solid white;
+    flex-shrink: 0;
+}
+
+.chat-header h2 {
+    margin: 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.chat-status {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.chat-navigation {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.chat-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.18);
+}
+
+.chat-body {
+    height: 450px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f1f5f9;
+    box-sizing: border-box;
+}
+
+.message-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.my-message {
+    justify-content: flex-end;
+}
+
+.other-message {
+    justify-content: flex-start;
+}
+
+.message-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+    flex-shrink: 0;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.my-message .message-bubble {
+    background: #2563eb;
+    color: white;
+    border-bottom-right-radius: 2px;
+}
+
+.other-message .message-bubble {
+    background: white;
+    color: #222;
+    border-bottom-left-radius: 2px;
+}
+
+.message-time {
+    display: block;
+    font-size: 10px;
+    margin-top: 5px;
+    opacity: 0.8;
+    text-align: right;
+}
+
+.chat-footer {
+    padding: 15px;
+    background: white;
+    border-top: 1px solid #ddd;
+}
+
+.chat-form {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+    font-size: 16px;
+}
+
+.chat-form input:focus {
+    border-color: #2563eb;
+}
+
+.chat-form button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.chat-form button:hover {
+    background: #1d4ed8;
+}
+
+#emptyChat {
+    text-align: center;
+    color: #777;
+    margin-top: 150px;
+}
+
+@media (max-width: 650px) {
+    .chat-container {
+        width: calc(100% - 16px);
+        margin: 10px auto;
+        border-radius: 10px;
+    }
+
+    .chat-header {
+        padding: 12px;
+        flex-wrap: wrap;
+    }
+
+    .chat-avatar {
+        width: 42px;
+        height: 42px;
+    }
+
+    .chat-header h2 {
+        font-size: 17px;
+    }
+
+    .chat-navigation {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .chat-navigation a {
+        flex: 1;
+        text-align: center;
+    }
+
+    .chat-body {
+        height: 55vh;
+        min-height: 300px;
+        max-height: 500px;
+        padding: 12px;
+    }
+
+    .message-avatar {
+        width: 30px;
+        height: 30px;
+    }
+
+    .message-bubble {
+        max-width: 82%;
+        padding: 9px 11px;
+        font-size: 14px;
+    }
+
+    .chat-footer {
+        padding: 10px;
+    }
+
+    .chat-form {
+        gap: 7px;
+    }
+
+    .chat-form input {
+        padding: 11px 13px;
+        font-size: 16px;
+    }
+
+    .chat-form button {
+        padding: 11px 17px;
+        font-size: 14px;
+    }
+
+    #emptyChat {
+        margin-top: 100px;
+    }
+}
+</style>
+
+<div class="chat-container">
+
+    <div class="chat-header">
+
+        <div class="chat-user-info">
+
+            {% if receiver.profile_photo %}
+                <img
+                    src="{{ url_for('static', filename='uploads/profile_photos/' + receiver.profile_photo.split('/')[-1]) }}"
+                    class="chat-avatar"
+                    alt="{{ receiver.name }}"
+                >
+            {% else %}
+                <div class="chat-avatar"></div>
+            {% endif %}
+
+            <div>
+                <h2>{{ receiver.name }}</h2>
+                <div class="chat-status">
+                    ● Student Skill Exchange
+                </div>
+            </div>
+
+        </div>
+
+        <div class="chat-navigation">
+            <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+            <a href="{{ url_for('logout') }}">🚪 Logout</a>
+        </div>
+
+    </div>
+
+    <div class="chat-body" id="chatBody">
+
+        {% for msg in messages %}
+
+            <div class="message-row
+                {% if msg.sender_id == sender_id %}
+                    my-message
+                {% else %}
+                    other-message
+                {% endif %}
+            ">
+
+                {% if msg.sender_photo %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/profile_photos/' + msg.sender_photo.split('/')[-1]) }}"
+                        class="message-avatar"
+                        alt="{{ msg.sender_name }}"
+                    >
+                {% else %}
+                    <div class="message-avatar"></div>
+                {% endif %}
+
+                <div class="message-bubble" data-id="{{ msg.id }}">
+
+                    <div>{{ msg.message }}</div>
+
+                    <span class="message-time">
+                        {{ msg.created_at }}
+                        {% if msg.sender_id == sender_id %}
+                            ✓
+                        {% endif %}
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p id="emptyChat">
+                No messages yet. Start chatting!
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="chat-footer">
+
+        <form
+            method="POST"
+            action="{{ url_for('chat', receiver_id=receiver.id) }}"
+            class="chat-form"
+            id="chatForm"
+        >
+
+            <input
+                type="text"
+                name="message"
+                id="messageInput"
+                placeholder="Type your message..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">Send</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const chatBody = document.getElementById("chatBody");
+
+const receiverId = {{ receiver.id }};
+const myId = {{ sender_id }};
+
+let lastMessageId = 0;
+
+document.querySelectorAll(".message-bubble").forEach(function(bubble) {
+    const id = Number(bubble.dataset.id || 0);
+
+    if (id > lastMessageId) {
+        lastMessageId = id;
+    }
+});
+
+function addMessage(msg) {
+
+    const emptyChat = document.getElementById("emptyChat");
+
+    if (emptyChat) {
+        emptyChat.remove();
+    }
+
+    const row = document.createElement("div");
+
+    const isMine = Number(msg.sender_id) === Number(myId);
+
+    row.className = isMine
+        ? "message-row my-message"
+        : "message-row other-message";
+
+    const avatar = document.createElement("img");
+
+    avatar.className = "message-avatar";
+    avatar.alt = msg.sender_name || "Student";
+
+    if (msg.sender_photo_url) {
+        avatar.src = msg.sender_photo_url;
+    } else {
+        avatar.style.display = "none";
+    }
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "message-bubble";
+    bubble.dataset.id = msg.id;
+
+    const messageText = document.createElement("div");
+    messageText.textContent = msg.message;
+
+    const time = document.createElement("span");
+
+    time.className = "message-time";
+    time.textContent = msg.created_at;
+
+    bubble.appendChild(messageText);
+    bubble.appendChild(time);
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+
+    chatBody.appendChild(row);
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+async function loadNewMessages() {
+
+    try {
+
+        const response = await fetch(
+            `/chat_updates/${receiverId}?after_id=${lastMessageId}`
+        );
+
+        if (!response.ok) {
+            return;
+        }
+
+        const messages = await response.json();
+
+        if (!Array.isArray(messages)) {
+            return;
+        }
+
+        messages.forEach(function(msg) {
+
+            if (Number(msg.id) > lastMessageId) {
+
+                addMessage(msg);
+
+                lastMessageId = Number(msg.id);
+            }
+
+        });
+
+    } catch(error) {
+
+        console.log("Chat update error:", error);
+
+    }
+}
+
+chatBody.scrollTop = chatBody.scrollHeight;
+
+setInterval(loadNewMessages, 2000);
+</script>
+
+{% endblock %}

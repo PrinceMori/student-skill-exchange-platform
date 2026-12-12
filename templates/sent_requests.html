@@ -1,0 +1,332 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Sent Requests{% endblock %}
+
+{% block content %}
+
+<style>
+.sent-container {
+    max-width: 950px;
+    width: 100%;
+    margin: 25px auto;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.sent-header {
+    background: linear-gradient(120deg, #1e40af, #3b82f6);
+    color: white;
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+}
+
+.sent-header h1 {
+    color: white;
+    margin: 0 0 8px;
+}
+
+.sent-header p {
+    margin: 0;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.nav-buttons a {
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.dashboard-btn {
+    background: white;
+    color: #1e40af;
+}
+
+.logout-btn {
+    background: #dc2626;
+    color: white;
+}
+
+/* Desktop Table */
+.desktop-requests {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.desktop-requests table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.desktop-requests th,
+.desktop-requests td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+.desktop-requests th {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.desktop-requests tr:hover {
+    background: #f8fafc;
+}
+
+/* Status */
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.accepted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.completed {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+/* Mobile Cards hidden on Desktop */
+.mobile-requests {
+    display: none;
+}
+
+.request-card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border-left: 4px solid #2563eb;
+    overflow-wrap: anywhere;
+}
+
+.request-card h3 {
+    color: #1e40af;
+    font-size: 19px;
+    margin: 0 0 15px;
+}
+
+.request-detail {
+    margin-bottom: 12px;
+    line-height: 1.5;
+    color: #444;
+    font-size: 14px;
+}
+
+.request-detail strong {
+    color: #222;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.empty-message {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    color: #64748b;
+}
+
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 650px) {
+
+    .sent-container {
+        padding: 10px;
+        margin: 15px auto;
+    }
+
+    .sent-header {
+        padding: 18px;
+    }
+
+    .sent-header h1 {
+        font-size: 24px;
+    }
+
+    .sent-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .nav-buttons a {
+        flex: 1;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .desktop-requests {
+        display: none;
+    }
+
+    .mobile-requests {
+        display: block;
+    }
+
+    .request-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="sent-container">
+
+    <div class="sent-header">
+
+        <h1>📤 Sent Requests</h1>
+
+        <p>
+            View your sent skill exchange requests and their status.
+        </p>
+
+        <div class="nav-buttons">
+
+            <a href="{{ url_for('dashboard') }}" class="dashboard-btn">
+                🏠 Dashboard
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                🚪 Logout
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if requests %}
+
+        <!-- DESKTOP TABLE -->
+
+        <div class="desktop-requests">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>They Offer</th>
+                        <th>They Want</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in requests %}
+
+                    <tr>
+                        <td>{{ r.student_name }}</td>
+                        <td>{{ r.teach_skill }}</td>
+                        <td>{{ r.learn_skill }}</td>
+                        <td>{{ r.message or '-' }}</td>
+
+                        <td>
+                            <span class="status {{ r.status|lower }}">
+                                {{ r.status|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- MOBILE CARDS -->
+
+        <div class="mobile-requests">
+
+            {% for r in requests %}
+
+            <div class="request-card">
+
+                <h3>👤 {{ r.student_name }}</h3>
+
+                <div class="request-detail">
+                    <strong>They Offer:</strong>
+                    {{ r.teach_skill }}
+                </div>
+
+                <div class="request-detail">
+                    <strong>They Want:</strong>
+                    {{ r.learn_skill }}
+                </div>
+
+                <div class="request-detail">
+                    <strong>Message:</strong>
+                    {{ r.message or '-' }}
+                </div>
+
+                <div class="request-detail">
+                    <strong>Status:</strong>
+
+                    <span class="status {{ r.status|lower }}">
+                        {{ r.status|capitalize }}
+                    </span>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>📭 No Sent Requests Yet</h3>
+            <p>Your sent exchange requests will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

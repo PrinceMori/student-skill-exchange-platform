@@ -1,0 +1,132 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>Welcome, {{ session.get('user_name') }}</h1>
+
+{% if error %}
+<div class="error">
+    {{ error }}
+</div>
+{% endif %}
+
+<div class="stats">
+
+    <div class="stat-card">
+        <h3>{{ total_skills }}</h3>
+        <p>Available Skills</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ my_skills_count }}</h3>
+        <p>My Skills</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ sent_requests }}</h3>
+        <p>Sent Requests</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ received_requests_count }}</h3>
+        <p>Received Requests</p>
+    </div>
+
+</div>
+
+<div class="quick-links">
+
+    <a href="{{ url_for('find_student') }}" class="btn">
+        Find Student
+    </a>
+
+    <a href="{{ url_for('skills') }}" class="btn">
+        Manage Skills
+    </a>
+
+    <a href="{{ url_for('sent_requests') }}" class="btn">
+        Sent Requests
+    </a>
+
+    <a href="{{ url_for('profile') }}" class="btn">
+        My Profile
+    </a>
+
+</div>
+
+<h2>Received Requests</h2>
+
+{% if requests %}
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+    <th>Student</th>
+    <th>They Offer</th>
+    <th>They Want</th>
+    <th>Message</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for r in requests %}
+
+<tr>
+
+<td>{{ r.sender_name }}</td>
+
+<td>{{ r.teach_skill }}</td>
+
+<td>{{ r.learn_skill }}</td>
+
+<td>{{ r.message or '-' }}</td>
+
+<td>{{ r.status }}</td>
+
+<td>
+
+{% if r.status == 'pending' %}
+
+<a class="small-btn"
+   href="{{ url_for('request_action', request_id=r.id, action='Accepted') }}">
+    Accept
+</a>
+
+<a class="small-btn danger"
+   href="{{ url_for('request_action', request_id=r.id, action='Rejected') }}">
+    Reject
+</a>
+
+{% else %}
+
+{{ r.status }}
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<p>No exchange requests received yet.</p>
+
+{% endif %}
+
+{% endblock %}

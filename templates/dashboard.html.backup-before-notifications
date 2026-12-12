@@ -1,0 +1,289 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard | Student Skill Exchange{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-welcome {
+        background: linear-gradient(120deg, #1e40af, #3b82f6);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 22px rgba(37, 99, 235, .18);
+    }
+
+    .dashboard-welcome h1 {
+        color: white;
+        margin: 0 0 8px;
+        font-size: clamp(25px, 3vw, 34px);
+    }
+
+    .dashboard-welcome p {
+        margin: 0;
+        color: #eff6ff;
+    }
+
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin: 24px 0 30px;
+    }
+
+    .dashboard-stat {
+        background: #fff;
+        padding: 22px;
+        border: 1px solid #dbeafe;
+        border-radius: 15px;
+        box-shadow: 0 5px 18px rgba(30, 64, 175, .06);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .dashboard-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 24px rgba(30, 64, 175, .12);
+    }
+
+    .dashboard-stat .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        background: #dbeafe;
+        border-radius: 12px;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-stat h3 {
+        margin: 0;
+        color: #1d4ed8;
+        font-size: 32px;
+    }
+
+    .dashboard-stat p {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .dashboard-actions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin: 20px 0 32px;
+    }
+
+    .dashboard-action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        color: #1e40af;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        padding: 17px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .dashboard-action:hover {
+        background: #eff6ff;
+        transform: translateY(-2px);
+    }
+
+    .dashboard-action .action-icon {
+        font-size: 24px;
+    }
+
+    .dashboard-section-title {
+        margin: 30px 0 15px;
+        color: #1e3a8a;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .status-badge.pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-badge.accepted,
+    .status-badge.completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-badge.rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .dashboard-empty {
+        background: #fff;
+        border: 1px dashed #bfdbfe;
+        border-radius: 13px;
+        padding: 25px;
+        color: #64748b;
+        text-align: center;
+    }
+
+    @media (max-width: 900px) {
+        .dashboard-stats,
+        .dashboard-actions {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 500px) {
+        .dashboard-stats,
+        .dashboard-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-welcome {
+            padding: 23px;
+        }
+    }
+</style>
+
+<div class="dashboard-welcome">
+    <h1>Welcome back, {{ session.get('user_name') }}! 👋</h1>
+    <p>Learn new skills, share your knowledge, and grow together.</p>
+</div>
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+<div class="dashboard-stats">
+
+    <div class="dashboard-stat">
+        <div class="stat-icon">📚</div>
+        <h3>{{ total_skills }}</h3>
+        <p>Available Skills</p>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-icon">🎯</div>
+        <h3>{{ my_skills_count }}</h3>
+        <p>My Skills</p>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-icon">📤</div>
+        <h3>{{ sent_requests }}</h3>
+        <p>Sent Requests</p>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-icon">📥</div>
+        <h3>{{ received_requests_count }}</h3>
+        <p>Received Requests</p>
+    </div>
+
+</div>
+
+<h2 class="dashboard-section-title">Quick Actions</h2>
+
+<div class="dashboard-actions">
+
+    <a href="{{ url_for('find_student') }}" class="dashboard-action">
+        <span class="action-icon">🔎</span>
+        <span>Find Student</span>
+    </a>
+
+    <a href="{{ url_for('skills') }}" class="dashboard-action">
+        <span class="action-icon">🛠️</span>
+        <span>Manage Skills</span>
+    </a>
+
+    <a href="{{ url_for('sent_requests') }}" class="dashboard-action">
+        <span class="action-icon">📨</span>
+        <span>Sent Requests</span>
+    </a>
+
+    <a href="{{ url_for('profile') }}" class="dashboard-action">
+        <span class="action-icon">👤</span>
+        <span>My Profile</span>
+    </a>
+
+</div>
+
+<h2 class="dashboard-section-title">📥 Received Requests</h2>
+
+{% if requests %}
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>They Offer</th>
+                <th>They Want</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for r in requests %}
+            <tr>
+                <td>{{ r.sender_name }}</td>
+                <td>{{ r.teach_skill }}</td>
+                <td>{{ r.learn_skill }}</td>
+                <td>{{ r.message or '-' }}</td>
+
+                <td>
+                    <span class="status-badge {{ r.status|lower }}">
+                        {{ r.status }}
+                    </span>
+                </td>
+
+                <td>
+                    {% if r.status|lower == 'pending' %}
+                        <a class="small-btn"
+                           href="{{ url_for('request_action', request_id=r.id, action='Accepted') }}">
+                            Accept
+                        </a>
+
+                        <a class="small-btn danger"
+                           href="{{ url_for('request_action', request_id=r.id, action='Rejected') }}">
+                            Reject
+                        </a>
+                    {% else %}
+                        <span class="status-badge {{ r.status|lower }}">
+                            {{ r.status }}
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+
+<div class="dashboard-empty">
+    <p>📭 No exchange requests received yet.</p>
+    <p>Find students and start exchanging skills!</p>
+</div>
+
+{% endif %}
+
+{% endblock %}

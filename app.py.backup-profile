@@ -1,0 +1,754 @@
+﻿from flask import Flask, render_template, request, redirect, url_for, session
+import mysql.connector
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.secret_key = "student_skill_exchange_secret_key"
+
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="",
+        database="student_skill_exchange"
+    )
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form["name"]
+        email = request.form["email"]
+        mobile = request.form.get("mobile", "")
+        college = request.form.get("college", "")
+        course = request.form.get("course", "")
+        semester = request.form.get("semester", "")
+        password = request.form["password"]
+
+        db = None
+        cursor = None
+
+        try:
+            db = get_db_connection()
+            cursor = db.cursor()
+
+            password_hash = generate_password_hash(password)
+
+            cursor.execute("""
+                INSERT INTO students
+                (name, email, mobile, college, course, semester, password_hash)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (
+                name, email, mobile, college,
+                course, semester, password_hash
+            ))
+
+            db.commit()
+            return redirect(url_for("login"))
+
+        except Exception as e:
+            print("REGISTER ERROR:", e)
+            return render_template("register.html", error=str(e))
+
+        finally:
+            if cursor:
+                cursor.close()
+            if db:
+                db.close()
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"]
+        password = request.form["password"]
+
+        db = None
+        cursor = None
+
+        try:
+            db = get_db_connection()
+            cursor = db.cursor(dictionary=True)
+
+            cursor.execute(
+                "SELECT * FROM students WHERE email=%s",
+                (email,)
+            )
+
+            student = cursor.fetchone()
+
+            if student and check_password_hash(
+                student["password_hash"], password
+            ):
+                session["user_id"] = student["id"]
+                session["user_name"] = student["name"]
+                return redirect(url_for("dashboard"))
+
+            return render_template(
+                "login.html",
+                error="Invalid email or password."
+            )
+
+        except Exception as e:
+            print("LOGIN ERROR:", e)
+            return render_template("login.html", error=str(e))
+
+        finally:
+            if cursor:
+                cursor.close()
+            if db:
+                db.close()
+
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+@app.route("/dashboard")
+def dashboard():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute("SELECT COUNT(*) AS total FROM skills")
+        total_skills = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM student_skills
+            WHERE student_id=%s
+        """, (user_id,))
+        my_skills_count = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM exchange_requests
+            WHERE sender_id=%s
+        """, (user_id,))
+        sent_requests = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM exchange_requests
+            WHERE receiver_id=%s
+            AND status='pending'
+        """, (user_id,))
+        received_requests_count = cursor.fetchone()["total"]
+
+        cursor.execute("""
+            SELECT
+                er.id,
+                er.message,
+                er.status,
+                s.name AS sender_name,
+                teach.name AS teach_skill,
+                learn.name AS learn_skill
+            FROM exchange_requests er
+            JOIN students s
+                ON er.sender_id=s.id
+            JOIN skills teach
+                ON er.teach_skill_id=teach.id
+            JOIN skills learn
+                ON er.learn_skill_id=learn.id
+            WHERE er.receiver_id=%s
+            ORDER BY er.id DESC
+        """, (user_id,))
+
+        requests = cursor.fetchall()
+
+        return render_template(
+            "dashboard.html",
+            total_skills=total_skills,
+            my_skills_count=my_skills_count,
+            sent_requests=sent_requests,
+            received_requests_count=received_requests_count,
+            requests=requests
+        )
+
+    except Exception as e:
+        print("DASHBOARD ERROR:", e)
+        return render_template(
+            "dashboard.html",
+            total_skills=0,
+            my_skills_count=0,
+            sent_requests=0,
+            received_requests_count=0,
+            requests=[],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/profile", methods=["GET", "POST"])
+def profile():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        if request.method == "POST":
+            name = request.form["name"]
+            email = request.form["email"]
+            mobile = request.form.get("mobile", "")
+            college = request.form.get("college", "")
+            course = request.form.get("course", "")
+            semester = request.form.get("semester", "")
+
+            cursor.execute("""
+                UPDATE students
+                SET name=%s,
+                    email=%s,
+                    mobile=%s,
+                    college=%s,
+                    course=%s,
+                    semester=%s
+                WHERE id=%s
+            """, (
+                name, email, mobile, college,
+                course, semester, user_id
+            ))
+
+            db.commit()
+            session["user_name"] = name
+
+            return redirect(url_for("profile"))
+
+        cursor.execute(
+            "SELECT * FROM students WHERE id=%s",
+            (user_id,)
+        )
+
+        student = cursor.fetchone()
+
+        return render_template("profile.html", student=student)
+
+    except Exception as e:
+        print("PROFILE ERROR:", e)
+        return render_template("profile.html", error=str(e))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/skills", methods=["GET", "POST"])
+def skills():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        if request.method == "POST":
+            skill_id = request.form["skill_id"]
+            skill_type = request.form["skill_type"]
+
+            cursor.execute("""
+                SELECT id
+                FROM student_skills
+                WHERE student_id=%s
+                AND skill_id=%s
+                AND skill_type=%s
+            """, (user_id, skill_id, skill_type))
+
+            if not cursor.fetchone():
+                cursor.execute("""
+                    INSERT INTO student_skills
+                    (student_id, skill_id, skill_type)
+                    VALUES (%s, %s, %s)
+                """, (user_id, skill_id, skill_type))
+
+                db.commit()
+
+        cursor.execute("""
+            SELECT id, name
+            FROM skills
+            ORDER BY name
+        """)
+        all_skills = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT
+                ss.id,
+                s.name,
+                ss.skill_type
+            FROM student_skills ss
+            JOIN skills s
+                ON ss.skill_id=s.id
+            WHERE ss.student_id=%s
+            ORDER BY ss.id DESC
+        """, (user_id,))
+
+        my_skills = cursor.fetchall()
+
+        return render_template(
+            "skills.html",
+            all_skills=all_skills,
+            my_skills=my_skills
+        )
+
+    except Exception as e:
+        print("SKILLS ERROR:", e)
+        return render_template(
+            "skills.html",
+            all_skills=[],
+            my_skills=[],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/delete_skill/<int:skill_id>")
+def delete_skill(skill_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        cursor.execute("""
+            DELETE FROM student_skills
+            WHERE id=%s AND student_id=%s
+        """, (skill_id, user_id))
+
+        db.commit()
+
+    except Exception as e:
+        print("DELETE SKILL ERROR:", e)
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+    return redirect(url_for("skills"))
+
+
+@app.route("/find_student", methods=["GET", "POST"])
+def find_student():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT id, name
+            FROM skills
+            ORDER BY name
+        """)
+        all_skills = cursor.fetchall()
+
+        students = []
+        selected_skill = request.args.get("skill_id")
+
+        if selected_skill:
+            cursor.execute("""
+                SELECT DISTINCT
+                    st.id,
+                    st.name,
+                    st.college,
+                    st.course,
+                    st.semester
+                FROM students st
+                JOIN student_skills ss
+                    ON st.id=ss.student_id
+                WHERE ss.skill_id=%s
+                AND ss.skill_type='teach'
+                AND st.id != %s
+                ORDER BY st.name
+            """, (selected_skill, user_id))
+
+            students = cursor.fetchall()
+
+            for student in students:
+                cursor.execute("""
+                    SELECT s.name, ss.skill_type
+                    FROM student_skills ss
+                    JOIN skills s
+                        ON ss.skill_id=s.id
+                    WHERE ss.student_id=%s
+                """, (student["id"],))
+
+                student["skills"] = cursor.fetchall()
+
+        return render_template(
+            "find_students.html",
+            skills=all_skills,
+            students=students
+        )
+
+    except Exception as e:
+        print("FIND STUDENT ERROR:", e)
+        return render_template(
+            "find_students.html",
+            skills=[],
+            students=[],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/send_request/<int:receiver_id>", methods=["GET", "POST"])
+def send_request(receiver_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    sender_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT id, name FROM students WHERE id=%s",
+            (receiver_id,)
+        )
+        receiver = cursor.fetchone()
+
+        if not receiver:
+            return redirect(url_for("find_student"))
+
+        cursor.execute("""
+            SELECT ss.skill_id, s.name
+            FROM student_skills ss
+            JOIN skills s
+                ON ss.skill_id=s.id
+            WHERE ss.student_id=%s
+            AND ss.skill_type='teach'
+        """, (sender_id,))
+        teach_skills = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT ss.skill_id, s.name
+            FROM student_skills ss
+            JOIN skills s
+                ON ss.skill_id=s.id
+            WHERE ss.student_id=%s
+            AND ss.skill_type='learn'
+        """, (sender_id,))
+        learn_skills = cursor.fetchall()
+
+        if request.method == "POST":
+            message = request.form.get("message", "")
+
+            if not teach_skills or not learn_skills:
+                return render_template(
+                    "send_request.html",
+                    receiver=receiver,
+                    teach_skills=teach_skills,
+                    learn_skills=learn_skills,
+                    error="You need at least one skill you can teach and one skill you want to learn."
+                )
+
+            teach_skill_id = teach_skills[0]["skill_id"]
+            learn_skill_id = learn_skills[0]["skill_id"]
+
+            cursor.execute("""
+                SELECT id
+                FROM exchange_requests
+                WHERE sender_id=%s
+                AND receiver_id=%s
+                AND status='pending'
+            """, (sender_id, receiver_id))
+
+            if cursor.fetchone():
+                return render_template(
+                    "send_request.html",
+                    receiver=receiver,
+                    teach_skills=teach_skills,
+                    learn_skills=learn_skills,
+                    error="Exchange request already sent."
+                )
+
+            cursor.execute("""
+                INSERT INTO exchange_requests
+                (
+                    sender_id,
+                    receiver_id,
+                    teach_skill_id,
+                    learn_skill_id,
+                    message,
+                    status
+                )
+                VALUES (%s, %s, %s, %s, %s, 'pending')
+            """, (
+                sender_id,
+                receiver_id,
+                teach_skill_id,
+                learn_skill_id,
+                message
+            ))
+
+            db.commit()
+            return redirect(url_for("dashboard"))
+
+        return render_template(
+            "send_request.html",
+            receiver=receiver,
+            teach_skills=teach_skills,
+            learn_skills=learn_skills
+        )
+
+    except Exception as e:
+        print("SEND REQUEST ERROR:", e)
+        return render_template(
+            "send_request.html",
+            receiver=receiver if "receiver" in locals() else None,
+            teach_skills=teach_skills if "teach_skills" in locals() else [],
+            learn_skills=learn_skills if "learn_skills" in locals() else [],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/request/<int:request_id>/<action>")
+def request_action(request_id, action):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+    action = action.lower()
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        if action == "accepted":
+            cursor.execute("""
+                UPDATE exchange_requests
+                SET status='accepted'
+                WHERE id=%s
+                AND receiver_id=%s
+                AND status='pending'
+            """, (request_id, user_id))
+
+        elif action == "rejected":
+            cursor.execute("""
+                UPDATE exchange_requests
+                SET status='rejected'
+                WHERE id=%s
+                AND receiver_id=%s
+                AND status='pending'
+            """, (request_id, user_id))
+
+        elif action == "completed":
+            cursor.execute("""
+                UPDATE exchange_requests
+                SET status='completed'
+                WHERE id=%s
+                AND receiver_id=%s
+                AND status='accepted'
+            """, (request_id, user_id))
+
+        else:
+            return redirect(url_for("dashboard"))
+
+        db.commit()
+        return redirect(url_for("dashboard"))
+
+    except Exception as e:
+        print("REQUEST ACTION ERROR:", e)
+        return redirect(url_for("dashboard"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/accepted_exchanges")
+def accepted_exchanges():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                er.id,
+                er.message,
+                er.status,
+                s.name AS student_name,
+                teach.name AS teach_skill,
+                learn.name AS learn_skill
+            FROM exchange_requests er
+            JOIN students s
+                ON er.sender_id=s.id
+            JOIN skills teach
+                ON er.teach_skill_id=teach.id
+            JOIN skills learn
+                ON er.learn_skill_id=learn.id
+            WHERE er.receiver_id=%s
+            AND er.status IN ('accepted', 'completed')
+            ORDER BY er.id DESC
+        """, (user_id,))
+
+        exchanges = cursor.fetchall()
+
+        return render_template(
+            "accepted_exchanges.html",
+            exchanges=exchanges
+        )
+
+    except Exception as e:
+        print("ACCEPTED EXCHANGES ERROR:", e)
+        return render_template(
+            "accepted_exchanges.html",
+            exchanges=[],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+        if db:
+            db.close()
+
+
+@app.route("/sent_requests")
+def sent_requests():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user_id = int(session["user_id"])
+
+    db = None
+    cursor = None
+
+    try:
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                er.id,
+                s.name AS student_name,
+                teach.name AS teach_skill,
+                learn.name AS learn_skill,
+                er.message,
+                er.status,
+                er.created_at
+            FROM exchange_requests er
+            JOIN students s
+                ON er.receiver_id = s.id
+            JOIN skills teach
+                ON er.teach_skill_id = teach.id
+            JOIN skills learn
+                ON er.learn_skill_id = learn.id
+            WHERE er.sender_id = %s
+            ORDER BY er.id DESC
+        """, (user_id,))
+
+        requests = cursor.fetchall()
+
+        return render_template(
+            "sent_requests.html",
+            requests=requests
+        )
+
+    except Exception as e:
+        print("SENT REQUESTS ERROR:", e)
+        return render_template(
+            "sent_requests.html",
+            requests=[],
+            error=str(e)
+        )
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if db:
+            db.close()
+
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )

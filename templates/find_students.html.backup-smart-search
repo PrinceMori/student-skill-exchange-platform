@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}
+Find Students
+{% endblock %}
+
+{% block content %}
+
+<h1>Find Students</h1>
+
+<form method="GET" class="search-box">
+
+<input
+    type="text"
+    name="search"
+    value="{{ search }}"
+    placeholder="Search by name, college or skill"
+>
+
+<select name="skill_id">
+
+    <option value="">
+        All Skills
+    </option>
+
+    {% for skill in skills %}
+
+        <option
+            value="{{ skill.id }}"
+            {% if skill_id|string == skill.id|string %}
+                selected
+            {% endif %}
+        >
+            {{ skill.name }}
+        </option>
+
+    {% endfor %}
+
+</select>
+
+<button
+    type="submit"
+    class="btn">
+    Search
+</button>
+
+</form>
+
+{% if error %}
+
+<div class="error">
+    {{ error }}
+</div>
+
+{% endif %}
+
+<div class="student-grid">
+
+{% for student in students %}
+
+<div class="student-card">
+
+    <h3>
+        {{ student.name }}
+    </h3>
+
+    <p>
+        <strong>College:</strong>
+        {{ student.college or 'Not provided' }}
+    </p>
+
+    <p>
+        <strong>Course:</strong>
+        {{ student.course or 'Not provided' }}
+    </p>
+
+    <p>
+        <strong>Semester:</strong>
+        {{ student.semester or 'Not provided' }}
+    </p>
+
+
+    {% if student.skills %}
+
+        <h4>Skills</h4>
+
+        {% for skill in student.skills %}
+
+            <span class="tag">
+
+                {{ skill.name }}
+
+                -
+
+                {% if skill.skill_type == "teach" %}
+                    I Can Teach
+                {% elif skill.skill_type == "learn" %}
+                    I Want To Learn
+                {% else %}
+                    {{ skill.skill_type }}
+                {% endif %}
+
+            </span>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>
+            No skills added.
+        </p>
+
+    {% endif %}
+
+
+    <br><br>
+
+    <a
+        class="btn"
+        href="{{ url_for('send_request', receiver_id=student.id) }}"
+    >
+        Send Exchange Request
+    </a>
+
+</div>
+
+{% else %}
+
+    <p>
+        No students found.
+    </p>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}
+

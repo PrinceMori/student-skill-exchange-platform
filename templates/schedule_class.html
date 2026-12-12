@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+
+{% block title %}Schedule Online Class{% endblock %}
+
+{% block content %}
+
+<style>
+.schedule-container {
+    max-width: 650px;
+    width: 100%;
+    margin: 25px auto;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* Navigation Buttons */
+.schedule-navigation {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0 25px;
+}
+
+.schedule-navigation a {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 8px;
+    text-decoration: none !important;
+    font-weight: bold;
+    font-size: 15px;
+    text-align: center;
+}
+
+.dashboard-btn {
+    background: #2563eb;
+    color: white !important;
+}
+
+.exchange-btn {
+    background: #16a34a;
+    color: white !important;
+}
+
+.logout-btn {
+    background: #dc2626;
+    color: white !important;
+}
+
+.schedule-header {
+    background: linear-gradient(120deg, #1e40af, #3b82f6);
+    color: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.schedule-header h2 {
+    color: white;
+    margin: 0;
+}
+
+.schedule-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+}
+
+.schedule-card h5 {
+    color: #1e40af;
+    font-size: 18px;
+}
+
+.schedule-card label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.schedule-card input,
+.schedule-card select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.schedule-submit {
+    width: 100%;
+    padding: 13px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.back-btn {
+    display: block;
+    margin-top: 15px;
+    padding: 12px;
+    text-align: center;
+    background: #64748b;
+    color: white !important;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.error-message {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 650px) {
+    .schedule-container {
+        padding: 10px;
+        margin: 15px auto;
+    }
+
+    .schedule-navigation {
+        flex-direction: column;
+    }
+
+    .schedule-navigation a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .schedule-header {
+        padding: 18px;
+    }
+
+    .schedule-header h2 {
+        font-size: 22px;
+    }
+
+    .schedule-card {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="schedule-container">
+
+    <!-- DASHBOARD / EXCHANGE / LOGOUT -->
+    <div class="schedule-navigation">
+
+        <a href="{{ url_for('dashboard') }}" class="dashboard-btn">
+            🏠 Dashboard
+        </a>
+
+        <a href="{{ url_for('accepted_exchanges') }}" class="exchange-btn">
+            🤝 Accepted Exchanges
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            🚪 Logout
+        </a>
+
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="schedule-header">
+        <h2>📅 Schedule Online Class</h2>
+    </div>
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- SCHEDULE FORM -->
+    <div class="schedule-card">
+
+        <h5>Student: {{ exchange.partner_name }}</h5>
+
+        <p>
+            Skill to Teach:
+            <strong>{{ exchange.skill_name }}</strong>
+        </p>
+
+        <form method="POST">
+
+            <label>Class Title</label>
+            <input
+                type="text"
+                name="class_title"
+                placeholder="Example: Python Basics"
+                required
+            >
+
+            <label>Class Date</label>
+            <input
+                type="date"
+                name="class_date"
+                min="{{ today }}"
+                required
+            >
+
+            <label>Class Time</label>
+            <input
+                type="time"
+                name="class_time"
+                required
+            >
+
+            <label>Meeting Platform</label>
+            <select name="meeting_platform" required>
+                <option value="">Select Platform</option>
+                <option value="Google Meet">Google Meet</option>
+                <option value="Zoom">Zoom</option>
+            </select>
+
+            <label>Meeting Link</label>
+            <input
+                type="url"
+                name="meeting_link"
+                placeholder="https://meet.google.com/..."
+                required
+            >
+
+            <button type="submit" class="schedule-submit">
+                📅 Schedule Class
+            </button>
+
+        </form>
+
+    </div>
+
+    <a href="{{ url_for('my_classes') }}" class="back-btn">
+        ← Back to My Classes
+    </a>
+
+</div>
+
+{% endblock %}
