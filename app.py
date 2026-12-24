@@ -1,20 +1,19 @@
-﻿
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify
+﻿from flask import Flask, render_template, request, redirect, url_for, session, jsonify, abort, Response
 from werkzeug.utils import secure_filename
 import os
 import uuid
-import mysql.connector
+import psycopg
+from psycopg.rows import dict_row
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import date
 
 app = Flask(__name__)
-app.secret_key = "student_skill_exchange_secret_key"
+# Vercel > Settings > Environment Variables ma SECRET_KEY nakho
+app.secret_key = os.environ["SECRET_KEY"]
 
-# Profile photo upload settings
-UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads", "profile_photos")
+# Profile photo upload settings (photos Neon database ma save thay che)
 ALLOWED_PHOTO_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # Maximum 5 MB
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024  # Vercel request limit mate 4 MB
 
 def allowed_photo(filename):
     return (
@@ -24,12 +23,22 @@ def allowed_photo(filename):
 
 
 def get_db_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root", 
-        password="",
-        database="student_skill_exchange"
-    )
+    # DATABASE_URL = Neon ni connection string
+    return psycopg.connect(os.environ["DATABASE_URL"], prepare_threshold=None)
+
+
+@app.route("/static/uploads/profile_photos/<filename>")
+def profile_photo_file(filename):
+    with get_db_connection() as db:
+        row = db.execute(
+            "SELECT mime_type, data FROM profile_photos WHERE filename=%s",
+            (filename,)
+        ).fetchone()
+
+    if not row:
+        abort(404)
+
+    return Response(bytes(row[1]), mimetype=row[0])
 
 
 @app.route("/")
@@ -93,10 +102,10 @@ def login():
 
         try:
             db = get_db_connection()
-            cursor = db.cursor(dictionary=True)
+            cursor = db.cursor(row_factory=dict_row)
 
             cursor.execute(
-                "SELECT * FROM students WHERE email=%s",
+                "SELECT * FROM students WHERE LOWER(email)=LOWER(%s)",
                 (email,)
             )
 
@@ -146,7 +155,7 @@ def profile():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute(
             "SELECT * FROM students WHERE id=%s",
@@ -195,12 +204,12 @@ def profile():
 
                 new_filename = str(uuid.uuid4()) + "." + extension
 
-                photo_path = os.path.join(
-                    UPLOAD_FOLDER,
-                    new_filename
-                )
+                mime_type = "image/jpeg" if extension in ("jpg", "jpeg") else "image/" + extension
 
-                photo.save(photo_path)
+                cursor.execute(
+                    "INSERT INTO profile_photos (filename, mime_type, data) VALUES (%s, %s, %s)",
+                    (new_filename, mime_type, photo.read())
+                )
 
                 # Save relative path in database
                 photo_filename = (
@@ -274,7 +283,7 @@ def skills():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         if request.method == "POST":
             skill_id = request.form["skill_id"]
@@ -384,7 +393,7 @@ def find_student():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("SELECT id, name FROM skills ORDER BY name")
         all_skills = cursor.fetchall()
@@ -403,7 +412,7 @@ def find_student():
                 st.profile_photo
             FROM students st
             WHERE st.id != %s
-              AND (st.is_blocked = 0 OR st.is_blocked IS NULL)
+              AND st.is_blocked IS NOT TRUE
         """
         params = [user_id]
 
@@ -423,15 +432,15 @@ def find_student():
             like_search = "%" + search + "%"
             query += """
                 AND (
-                    st.name LIKE %s
-                    OR COALESCE(st.college, '') LIKE %s
-                    OR COALESCE(st.course, '') LIKE %s
+                    st.name ILIKE %s
+                    OR COALESCE(st.college, '') ILIKE %s
+                    OR COALESCE(st.course, '') ILIKE %s
                     OR EXISTS (
                         SELECT 1
                         FROM student_skills ss2
                         JOIN skills s2 ON s2.id = ss2.skill_id
                         WHERE ss2.student_id = st.id
-                          AND s2.name LIKE %s
+                          AND s2.name ILIKE %s
                     )
                 )
             """
@@ -499,7 +508,7 @@ def send_request(receiver_id):
             return redirect(url_for("find_student"))
 
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         # Get receiver details
         cursor.execute(
@@ -644,7 +653,7 @@ def dashboard():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         # 1. Student Details
         cursor.execute("""
@@ -772,7 +781,7 @@ def notifications():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("""
             SELECT
@@ -821,7 +830,7 @@ def sent_requests():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("""
             SELECT
@@ -872,7 +881,7 @@ def accepted_exchanges():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("""
             SELECT
@@ -1015,7 +1024,7 @@ def chat(receiver_id):
     sender_id = int(session["user_id"])
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor(row_factory=dict_row)
 
     try:
 
@@ -1106,7 +1115,7 @@ def chat_updates(receiver_id):
     try:
 
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("""
             SELECT
@@ -1188,7 +1197,7 @@ def schedule_class(exchange_id):
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         # Check accepted exchange and identify the skill
         cursor.execute("""
@@ -1334,7 +1343,7 @@ def my_classes():
 
     try:
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor(row_factory=dict_row)
 
         cursor.execute("""
             SELECT
