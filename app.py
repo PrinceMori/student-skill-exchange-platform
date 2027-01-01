@@ -787,6 +787,8 @@ def notifications():
             SELECT
                 er.id,
                 er.sender_id,
+                er.receiver_id,
+                er.created_at,
                 er.message,
                 er.status,
                 s.name AS sender_name,
