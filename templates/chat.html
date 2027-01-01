@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Chat{% endblock %}
@@ -51,8 +50,17 @@
 }
 
 .chat-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     font-size: 12px;
     margin-top: 5px;
+}
+
+.status-logo {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }
 
 .chat-navigation {
@@ -70,6 +78,17 @@
     padding: 9px 12px;
     border-radius: 6px;
     background: rgba(255,255,255,0.18);
+}
+
+.nav-icon {
+    width: 15px;
+    height: 15px;
+    vertical-align: -3px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .chat-body {
@@ -102,6 +121,12 @@
     object-fit: cover;
     background: #ddd;
     flex-shrink: 0;
+}
+
+/* Photo na hoy tyare default avatar */
+div.chat-avatar,
+div.message-avatar {
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22%23dbeafe%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2215%22%20r%3D%227%22%20fill%3D%22%231e3a8a%22/%3E%3Cpath%20d%3D%22M7%2037c0-8%206-12%2013-12s13%204%2013%2012z%22%20fill%3D%22%231e3a8a%22/%3E%3C/svg%3E") center / cover;
 }
 
 .message-bubble {
@@ -269,15 +294,21 @@
             <div>
                 <h2>{{ receiver.name }}</h2>
                 <div class="chat-status">
-                    ● Student Skill Exchange
+                    <svg class="status-logo" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect width="40" height="40" rx="10" fill="#ffffff"/>
+                    <g><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#1e3a8a"/></g>
+                    <g transform="rotate(180 20 20)"><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#f59e0b"/></g>
+                    <path d="M20 15L28.5 18.8L20 22.6L11.5 18.8Z" fill="#1e3a8a"/><path d="M15.5 21.8V25Q20 27.6 24.5 25V21.8L20 23.8Z" fill="#1e3a8a"/><path d="M28 19V24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <span>Student Skill Exchange</span>
                 </div>
             </div>
 
         </div>
 
         <div class="chat-navigation">
-            <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
-            <a href="{{ url_for('logout') }}">🚪 Logout</a>
+            <a href="{{ url_for('dashboard') }}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg> Dashboard</a>
+            <a href="{{ url_for('logout') }}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12M17 8l4 4-4 4"/></svg> Logout</a>
         </div>
 
     </div>
@@ -387,15 +418,12 @@ function addMessage(msg) {
         ? "message-row my-message"
         : "message-row other-message";
 
-    const avatar = document.createElement("img");
+    const avatar = document.createElement(msg.sender_photo_url ? "img" : "div");
 
     avatar.className = "message-avatar";
-    avatar.alt = msg.sender_name || "Student";
-
     if (msg.sender_photo_url) {
         avatar.src = msg.sender_photo_url;
-    } else {
-        avatar.style.display = "none";
+        avatar.alt = msg.sender_name || "Student";
     }
 
     const bubble = document.createElement("div");
