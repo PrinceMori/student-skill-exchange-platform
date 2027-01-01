@@ -1,302 +1,108 @@
-﻿
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Find Students{% endblock %}
 
 {% block content %}
 
+{% set paths = {
+    'home': 'M3 11L12 3l9 8M5 10v10h5v-6h4v6h5V10',
+    'logout': 'M10 4H4v16h6M9 12h12M17 8l4 4-4 4',
+    'college': 'M3 10l9-6 9 6M5 10v9M10 10v9M14 10v9M19 10v9M3 20h18',
+    'book': 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
+    'note': 'M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4',
+    'cap': 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',
+    'swap': 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4'
+} %}
+
+{% macro icon(name) -%}
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+
 <style>
-    .find-header {
-        background: linear-gradient(120deg, #1e40af, #3b82f6);
-        color: white;
-        padding: 26px;
-        border-radius: 16px;
-        margin-bottom: 24px;
-    }
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.find-logo { width: 52px; height: 52px; margin-bottom: 10px; }
 
-    .find-header h1 {
-        color: white;
-        margin: 0 0 8px;
-    }
+.find-header { background: linear-gradient(120deg, #1e40af, #3b82f6); color: white; padding: 26px; border-radius: 16px; margin-bottom: 24px; }
+.find-header h1 { color: white; margin: 0 0 8px; }
+.find-header p { color: #eff6ff; margin: 0; }
 
-    .find-header p {
-        color: #eff6ff;
-        margin: 0;
-    }
+.student-search-form { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; padding: 20px; margin-bottom: 25px; background: white; border: 1px solid #dbeafe; border-radius: 14px; }
+.student-search-form input, .student-search-form select { width: 100%; min-width: 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
 
-    .student-search-form {
-        display: grid;
-        grid-template-columns: 2fr 1fr auto;
-        gap: 12px;
-        padding: 20px;
-        margin-bottom: 25px;
-        background: white;
-        border: 1px solid #dbeafe;
-        border-radius: 14px;
-    }
+.student-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+.student-profile-card { background: white; border: 1px solid #dbeafe; border-radius: 16px; padding: 23px; box-shadow: 0 5px 18px rgba(30,64,175,.06); overflow-wrap: anywhere; }
+.student-profile-top { text-align: center; margin-bottom: 18px; }
+.student-avatar { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 4px solid #dbeafe; }
+.student-initial { display: flex; width: 110px; height: 110px; margin: auto; align-items: center; justify-content: center; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-size: 38px; font-weight: bold; }
+.student-profile-card h3 { color: #1e3a8a; margin: 12px 0 5px; }
+.student-meta { color: #64748b; font-size: 14px; margin: 6px 0; }
+.student-bio { background: #eff6ff; padding: 12px; border-radius: 9px; color: #334155; margin: 14px 0; white-space: pre-wrap; }
+.skill-heading { color: #1e40af; margin: 16px 0 8px; font-size: 14px; }
+.skill-tag { display: inline-block; margin: 3px; padding: 6px 9px; border-radius: 20px; font-size: 12px; background: #dbeafe; color: #1e40af; }
+.skill-tag.learn { background: #fef3c7; color: #92400e; }
+.no-students { padding: 28px; background: white; border: 1px dashed #bfdbfe; border-radius: 14px; text-align: center; color: #64748b; grid-column: 1 / -1; }
+.request-btn { display: block; text-align: center; width: 100%; box-sizing: border-box; margin-top: 18px; padding: 11px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; }
+.request-btn:hover { background: #1d4ed8; color: white; }
 
-    .student-search-form input,
-    .student-search-form select {
-        width: 100%;
-        min-width: 0;
-        padding: 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        box-sizing: border-box;
-    }
-
-    .student-results {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-        gap: 20px;
-    }
-
-    .student-profile-card {
-        background: white;
-        border: 1px solid #dbeafe;
-        border-radius: 16px;
-        padding: 23px;
-        box-shadow: 0 5px 18px rgba(30, 64, 175, .06);
-        overflow-wrap: anywhere;
-    }
-
-    .student-profile-top {
-        text-align: center;
-        margin-bottom: 18px;
-    }
-
-    .student-avatar {
-        width: 110px;
-        height: 110px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 4px solid #dbeafe;
-    }
-
-    .student-initial {
-        display: flex;
-        width: 110px;
-        height: 110px;
-        margin: auto;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: #dbeafe;
-        color: #1d4ed8;
-        font-size: 38px;
-        font-weight: bold;
-    }
-
-    .student-profile-card h3 {
-        color: #1e3a8a;
-        margin: 12px 0 5px;
-    }
-
-    .student-meta {
-        color: #64748b;
-        font-size: 14px;
-        margin: 6px 0;
-    }
-
-    .student-bio {
-        background: #eff6ff;
-        padding: 12px;
-        border-radius: 9px;
-        color: #334155;
-        margin: 14px 0;
-        white-space: pre-wrap;
-    }
-
-    .skill-heading {
-        color: #1e40af;
-        margin: 16px 0 8px;
-        font-size: 14px;
-    }
-
-    .skill-tag {
-        display: inline-block;
-        margin: 3px;
-        padding: 6px 9px;
-        border-radius: 20px;
-        font-size: 12px;
-        background: #dbeafe;
-        color: #1e40af;
-    }
-
-    .skill-tag.learn {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .no-students {
-        padding: 28px;
-        background: white;
-        border: 1px dashed #bfdbfe;
-        border-radius: 14px;
-        text-align: center;
-        color: #64748b;
-        grid-column: 1 / -1;
-    }
-
-    .request-btn {
-        display: block;
-        text-align: center;
-        width: 100%;
-        box-sizing: border-box;
-        margin-top: 18px;
-        padding: 11px;
-        background: #2563eb;
-        color: white;
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-
-    .request-btn:hover {
-        background: #1d4ed8;
-        color: white;
-    }
-
-    
-/* TABLET RESPONSIVE */
 @media (max-width: 900px) {
-    .student-results {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
-    }
+    .student-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 }
-
-/* MOBILE RESPONSIVE */
 @media (max-width: 650px) {
-
-    .find-header {
-        padding: 20px;
-        border-radius: 12px;
-    }
-
-    .find-header h1 {
-        font-size: 24px;
-    }
-
-    .find-header p {
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .student-search-form {
-        grid-template-columns: 1fr;
-        padding: 15px;
-        gap: 12px;
-    }
-
-    .student-search-form input,
-    .student-search-form select,
-    .student-search-form button {
-        width: 100%;
-        min-height: 45px;
-        font-size: 15px;
-    }
-
-    .student-results {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    .student-profile-card {
-        padding: 17px;
-        border-radius: 12px;
-    }
-
-    .student-avatar,
-    .student-initial {
-        width: 90px;
-        height: 90px;
-    }
-
-    .student-initial {
-        font-size: 32px;
-    }
-
-    .student-profile-card h3 {
-        font-size: 19px;
-    }
-
-    .student-bio {
-        font-size: 14px;
-        overflow-wrap: anywhere;
-    }
-
-    .request-btn {
-        padding: 13px;
-        font-size: 14px;
-    }
+    .find-header { padding: 20px; border-radius: 12px; }
+    .find-header h1 { font-size: 24px; }
+    .find-header p { font-size: 14px; line-height: 1.5; }
+    .student-search-form { grid-template-columns: 1fr; padding: 15px; gap: 12px; }
+    .student-search-form input, .student-search-form select, .student-search-form button { width: 100%; min-height: 45px; font-size: 15px; }
+    .student-results { grid-template-columns: 1fr; gap: 15px; }
+    .student-profile-card { padding: 17px; border-radius: 12px; }
+    .student-avatar, .student-initial { width: 90px; height: 90px; }
+    .student-initial { font-size: 32px; }
+    .student-profile-card h3 { font-size: 19px; }
+    .student-bio { font-size: 14px; overflow-wrap: anywhere; }
+    .request-btn { padding: 13px; font-size: 14px; }
 }
-
 </style>
 
 <div class="find-header">
-
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-
         <div>
-            <h1>Find Students 🔎</h1>
+            <svg class="find-logo" viewBox="0 0 40 40" aria-hidden="true">
+                <rect width="40" height="40" rx="10" fill="#ffffff"/>
+                <g><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#1e3a8a"/></g>
+                <g transform="rotate(180 20 20)"><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#f59e0b"/></g>
+                <path d="M20 15L28.5 18.8L20 22.6L11.5 18.8Z" fill="#1e3a8a"/><path d="M15.5 21.8V25Q20 27.6 24.5 25V21.8L20 23.8Z" fill="#1e3a8a"/><path d="M28 19V24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <h1>Find Students</h1>
             <p>Discover students, share your skills, and learn together.</p>
         </div>
-
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-
-            <a href="{{ url_for('dashboard') }}"
-               style="background:white; color:#1e40af; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold;">
-                🏠 Dashboard
+            <a href="{{ url_for('dashboard') }}" style="background:white; color:#1e40af; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold;">
+                {{ icon('home') }} Dashboard
             </a>
-
-            <a href="{{ url_for('logout') }}"
-               style="background:#dc2626; color:white; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold;">
-                🚪 Logout
+            <a href="{{ url_for('logout') }}" style="background:#dc2626; color:white; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold;">
+                {{ icon('logout') }} Logout
             </a>
-
         </div>
-
     </div>
-
 </div>
 
-<!-- Search Form -->
 <form method="GET" class="student-search-form">
-
-    <input
-        type="text"
-        name="search"
-        value="{{ search|default('') }}"
-        placeholder="Search name, college or skill..."
-    >
-
+    <input type="text" name="search" value="{{ search|default('') }}" placeholder="Search name, college or skill...">
     <select name="skill_id">
-
         <option value="">All Skills</option>
-
         {% for skill in skills %}
-
-            <option
-                value="{{ skill.id }}"
-                {% if skill_id|string == skill.id|string %}selected{% endif %}
-            >
+            <option value="{{ skill.id }}" {% if skill_id|string == skill.id|string %}selected{% endif %}>
                 {{ skill.name }}
             </option>
-
         {% endfor %}
-
     </select>
-
     <button type="submit" class="btn">Search</button>
-
 </form>
 
 {% if error %}
     <div class="error">{{ error }}</div>
 {% endif %}
 
-<!-- Student Cards -->
 <div class="student-results">
 
     {% for student in students %}
@@ -304,112 +110,59 @@
         <div class="student-profile-card">
 
             <div class="student-profile-top">
-
-                <!-- Profile Photo -->
                 {% if student.profile_photo %}
-
-                    <img
-                        class="student-avatar"
-                        src="{{ url_for('static', filename='uploads/profile_photos/' + student.profile_photo.split('/')[-1]) }}"
-                        alt="Profile photo"
-                    >
-
+                    <img class="student-avatar" src="{{ url_for('static', filename='uploads/profile_photos/' + student.profile_photo.split('/')[-1]) }}" alt="Profile photo">
                 {% else %}
-
-                    <div class="student-initial">
-                        {{ student.name[0]|upper }}
-                    </div>
-
+                    <div class="student-initial">{{ student.name[0]|upper }}</div>
                 {% endif %}
 
                 <h3>{{ student.name }}</h3>
 
                 <div class="student-meta">
-                    🏫 {{ student.college or 'College not provided' }}
+                    {{ icon('college') }} {{ student.college or 'College not provided' }}
                 </div>
 
                 <div class="student-meta">
-                    📚 {{ student.course or 'Course not provided' }}
-
+                    {{ icon('book') }} {{ student.course or 'Course not provided' }}
                     {% if student.semester %}
                         · Semester {{ student.semester }}
                     {% endif %}
                 </div>
-
             </div>
 
-            <!-- Bio -->
             {% if student.bio %}
-
-                <div class="student-bio">
-                    📝 {{ student.bio }}
-                </div>
-
+                <div class="student-bio">{{ icon('note') }} {{ student.bio }}</div>
             {% else %}
-
                 <p class="student-meta">No bio added yet.</p>
-
             {% endif %}
 
-            <!-- Skills -->
             {% set teach_skills = student.skills|selectattr('skill_type', 'equalto', 'teach')|list %}
-
             {% set learn_skills = student.skills|selectattr('skill_type', 'equalto', 'learn')|list %}
 
-            <h4 class="skill-heading">
-                🎓 Skills They Can Teach
-            </h4>
+            <h4 class="skill-heading">{{ icon('cap') }} Skills They Can Teach</h4>
 
             {% if teach_skills %}
-
                 {% for skill in teach_skills %}
-
-                    <span class="skill-tag">
-                        {{ skill.name }}
-                    </span>
-
+                    <span class="skill-tag">{{ skill.name }}</span>
                 {% endfor %}
-
             {% else %}
-
-                <p class="student-meta">
-                    No teaching skills added.
-                </p>
-
+                <p class="student-meta">No teaching skills added.</p>
             {% endif %}
 
-            <h4 class="skill-heading">
-                📘 Skills They Want to Learn
-            </h4>
+            <h4 class="skill-heading">{{ icon('book') }} Skills They Want to Learn</h4>
 
             {% if learn_skills %}
-
                 {% for skill in learn_skills %}
-
-                    <span class="skill-tag learn">
-                        {{ skill.name }}
-                    </span>
-
+                    <span class="skill-tag learn">{{ skill.name }}</span>
                 {% endfor %}
-
             {% else %}
-
-                <p class="student-meta">
-                    No learning skills added.
-                </p>
-
+                <p class="student-meta">No learning skills added.</p>
             {% endif %}
 
-            <!-- Send Request -->
             {% if student.id != session.get('user_id') %}
-
-                <a
-                    class="request-btn"
-                    href="{{ url_for('send_request', receiver_id=student.id) }}"
-                >
-                    🤝 Send Exchange Request
+                <a class="request-btn" href="{{ url_for('send_request', receiver_id=student.id) }}">
+                    {{ icon('swap') }} Send Exchange Request
                 </a>
-
             {% endif %}
 
         </div>
