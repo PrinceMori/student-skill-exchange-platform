@@ -1434,7 +1434,14 @@ def class_invitation(class_id, action):
         if db:
             db.close()
 
-
+@app.route("/sitemap.xml")
+def sitemap():
+    xml = '<?xml version="1.0" encoding="UTF-8"?>'
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    for path in ["/", "/login", "/register"]:
+        xml += "<url><loc>https://" + request.host + path + "</loc></url>"
+    xml += "</urlset>"
+    return Response(xml, mimetype="application/xml")
 
 if __name__ == "__main__":
     app.run(debug=True)
