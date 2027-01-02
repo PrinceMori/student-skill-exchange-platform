@@ -3,11 +3,28 @@
 {% block title %}Send Exchange Request{% endblock %}
 
 {% block content %}
+
+<style>
+.request-logo { display: block; width: 72px; height: 72px; margin: 0 auto 10px; border: 2px solid #dbeafe; border-radius: 18px; }
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+
 <div class="form-container">
+
+    <svg class="request-logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#ffffff"/>
+        <g><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#1e3a8a"/></g>
+        <g transform="rotate(180 20 20)"><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#f59e0b"/></g>
+        <path d="M20 15L28.5 18.8L20 22.6L11.5 18.8Z" fill="#1e3a8a"/><path d="M15.5 21.8V25Q20 27.6 24.5 25V21.8L20 23.8Z" fill="#1e3a8a"/><path d="M28 19V24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+
     <h1>Send Exchange Request</h1>
 
     {% if receiver %}
-        <h3>Request to: {{ receiver.name }}</h3>
+        <h3>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 100 8 4 4 0 100-8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            Request to: {{ receiver.name }}
+        </h3>
     {% endif %}
 
     {% if error %}
@@ -24,12 +41,18 @@
         ></textarea>
 
         <button type="submit" class="btn">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13L21 3"/></svg>
             Send Request
         </button>
     </form>
 
     <p>
-        <a href="{{ url_for('find_student') }}">Back to Find Students</a>
+        <a href="{{ url_for('find_student') }}">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+            Back to Find Students
+        </a>
     </p>
+
 </div>
+
 {% endblock %}
