@@ -891,10 +891,13 @@ def accepted_exchanges():
                 er.id,
                 er.status,
                 er.created_at,
-                sender.name AS sender_name,
-                receiver.name AS receiver_name,
-                teach.name AS teach_skill,
-                learn.name AS learn_skill
+                er.message,
+                CASE WHEN er.sender_id = %s THEN receiver.name
+                     ELSE sender.name END AS partner_name,
+                CASE WHEN er.sender_id = %s THEN learn.name
+                     ELSE teach.name END AS teach_skill,
+                CASE WHEN er.sender_id = %s THEN teach.name
+                     ELSE learn.name END AS learn_skill
             FROM exchange_requests er
             JOIN students sender ON sender.id = er.sender_id
             JOIN students receiver ON receiver.id = er.receiver_id
@@ -903,7 +906,7 @@ def accepted_exchanges():
             WHERE (er.sender_id = %s OR er.receiver_id = %s)
               AND er.status IN ('accepted', 'completed')
             ORDER BY er.created_at DESC
-        """, (user_id, user_id))
+        """, (user_id, user_id, user_id, user_id, user_id))
 
         exchanges = cursor.fetchall()
 
