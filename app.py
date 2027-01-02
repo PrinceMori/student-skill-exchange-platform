@@ -1252,12 +1252,11 @@ def schedule_class(exchange_id):
                 class_title, class_date, class_time,
                 platform, meeting_link
             ]):
-                return render_template(
-                    "schedule_class.html",
-                    exchange=exchange,
-today=date.today().isoformat(),
-                    error="Please fill in all fields."
-                )
+                        return render_template(
+            "schedule_class.html",
+            exchange=exchange,
+            today=date.today().isoformat()
+        )
 
             if platform not in ["Google Meet", "Zoom"]:
                 return render_template(
