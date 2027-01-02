@@ -1,158 +1,55 @@
-
 {% extends "base.html" %}
 
 {% block title %}Register{% endblock %}
 
 {% block content %}
 
+{% set paths = {
+    'user': 'M12 4a4 4 0 100 8 4 4 0 100-8zM4 21c0-4 4-6 8-6s8 2 8 6',
+    'mail': 'M3 6h18v12H3zM3 7l9 7 9-7',
+    'phone': 'M8 3h8v18H8zM11 18h2',
+    'college': 'M3 10l9-6 9 6M5 10v9M10 10v9M14 10v9M19 10v9M3 20h18',
+    'book': 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
+    'cap': 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',
+    'lock': 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
+    'note': 'M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4'
+} %}
+
+{% macro icon(name) -%}
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+
 <style>
-.register-wrapper {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 30px 15px;
-}
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: #2563eb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.register-logo { display: block; width: 72px; height: 72px; margin: 0 auto; border: 2px solid #dbeafe; border-radius: 18px; }
 
-.register-box {
-    width: 100%;
-    max-width: 650px;
-    box-sizing: border-box;
-    margin: 0 auto;
-    padding: 30px;
-    background: white;
-    border-radius: 14px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.12);
-}
+.register-wrapper { width: 100%; box-sizing: border-box; padding: 30px 15px; }
+.register-box { width: 100%; max-width: 650px; box-sizing: border-box; margin: 0 auto; padding: 30px; background: white; border-radius: 14px; box-shadow: 0 3px 15px rgba(0,0,0,0.12); }
+.register-box h1 { text-align: center; font-size: 28px; color: #222; margin-bottom: 10px; }
+.register-description { text-align: center; color: #666; margin-bottom: 25px; line-height: 1.5; }
 
-.register-box h1 {
-    text-align: center;
-    font-size: 28px;
-    color: #222;
-    margin-bottom: 10px;
-}
+.input-group { margin-bottom: 17px; }
+.input-group label { display: block; font-weight: bold; margin-bottom: 7px; color: #333; }
+.input-group label span { color: red; }
+.input-group input, .input-group textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ccc; border-radius: 7px; font-size: 16px; outline: none; }
+.input-group input:focus, .input-group textarea:focus { border-color: #2563eb; }
+.input-group textarea { resize: vertical; }
+.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 
-.register-description {
-    text-align: center;
-    color: #666;
-    margin-bottom: 25px;
-    line-height: 1.5;
-}
+.register-btn { width: 100%; min-height: 46px; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 7px; font-size: 17px; font-weight: bold; cursor: pointer; }
+.register-btn:hover { background: #1d4ed8; }
+.error-box { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 7px; margin-bottom: 18px; text-align: center; }
+.login-link { text-align: center; margin-top: 20px; color: #555; }
+.login-link a { color: #2563eb; font-weight: bold; text-decoration: none; }
 
-.input-group {
-    margin-bottom: 17px;
-}
-
-.input-group label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 7px;
-    color: #333;
-}
-
-.input-group label span {
-    color: red;
-}
-
-.input-group input,
-.input-group textarea {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
-    font-size: 16px;
-    outline: none;
-}
-
-.input-group input:focus,
-.input-group textarea:focus {
-    border-color: #2563eb;
-}
-
-.input-group textarea {
-    resize: vertical;
-}
-
-.two-column {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.register-btn {
-    width: 100%;
-    min-height: 46px;
-    padding: 12px;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.register-btn:hover {
-    background: #1d4ed8;
-}
-
-.error-box {
-    background: #fee2e2;
-    color: #b91c1c;
-    padding: 12px;
-    border-radius: 7px;
-    margin-bottom: 18px;
-    text-align: center;
-}
-
-.login-link {
-    text-align: center;
-    margin-top: 20px;
-    color: #555;
-}
-
-.login-link a {
-    color: #2563eb;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-/* Mobile Responsive */
 @media (max-width: 650px) {
-    .register-wrapper {
-        padding: 15px 10px;
-    }
-
-    .register-box {
-        padding: 20px 16px;
-        border-radius: 10px;
-    }
-
-    .register-box h1 {
-        font-size: 23px;
-    }
-
-    .register-description {
-        font-size: 14px;
-    }
-
-    .two-column {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .input-group {
-        margin-bottom: 14px;
-    }
-
-    .input-group input,
-    .input-group textarea {
-        font-size: 16px;
-        padding: 12px;
-    }
-
-    .register-btn {
-        min-height: 48px;
-    }
+    .register-wrapper { padding: 15px 10px; }
+    .register-box { padding: 20px 16px; border-radius: 10px; }
+    .register-box h1 { font-size: 23px; }
+    .register-description { font-size: 14px; }
+    .two-column { grid-template-columns: 1fr; gap: 0; }
+    .input-group { margin-bottom: 14px; }
+    .register-btn { min-height: 48px; }
 }
 </style>
 
@@ -160,75 +57,65 @@
 
     <div class="register-box">
 
+        <svg class="register-logo" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#ffffff"/>
+            <g><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#1e3a8a"/></g>
+            <g transform="rotate(180 20 20)"><path d="M9.7 16.2A11 11 0 0 1 30.3 16.2" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/><path d="M31.8 21L34.3 14.8L26.6 17.6Z" fill="#f59e0b"/></g>
+            <path d="M20 15L28.5 18.8L20 22.6L11.5 18.8Z" fill="#1e3a8a"/><path d="M15.5 21.8V25Q20 27.6 24.5 25V21.8L20 23.8Z" fill="#1e3a8a"/><path d="M28 19V24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+
         <h1>Create Student Account</h1>
 
-        <p class="register-description">
-            Join Student Skill Exchange and start learning & teaching.
-        </p>
+        <p class="register-description">Join Student Skill Exchange and start learning & teaching.</p>
 
         {% if error %}
-        <div class="error-box">
-            {{ error }}
-        </div>
+            <div class="error-box">{{ error }}</div>
         {% endif %}
 
         <form method="POST" action="{{ url_for('register') }}">
 
             <div class="input-group">
-                <label for="name">Full Name <span>*</span></label>
-                <input type="text" id="name" name="name"
-                       placeholder="Enter your full name" required>
+                <label for="name">{{ icon('user') }} Full Name <span>*</span></label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
             </div>
 
             <div class="input-group">
-                <label for="email">Email <span>*</span></label>
-                <input type="email" id="email" name="email"
-                       placeholder="Enter your email" required>
+                <label for="email">{{ icon('mail') }} Email <span>*</span></label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
             </div>
 
             <div class="input-group">
-                <label for="mobile">Mobile <span>*</span></label>
-                <input type="text" id="mobile" name="mobile"
-                       placeholder="Enter your mobile number" required>
+                <label for="mobile">{{ icon('phone') }} Mobile <span>*</span></label>
+                <input type="text" id="mobile" name="mobile" placeholder="Enter your mobile number" required>
             </div>
 
             <div class="input-group">
-                <label for="college">College</label>
-                <input type="text" id="college" name="college"
-                       placeholder="Enter your college name">
+                <label for="college">{{ icon('college') }} College</label>
+                <input type="text" id="college" name="college" placeholder="Enter your college name">
             </div>
 
             <div class="two-column">
-
                 <div class="input-group">
-                    <label for="course">Course</label>
-                    <input type="text" id="course" name="course"
-                           placeholder="e.g. BCA">
+                    <label for="course">{{ icon('book') }} Course</label>
+                    <input type="text" id="course" name="course" placeholder="e.g. BCA">
                 </div>
-
                 <div class="input-group">
-                    <label for="semester">Semester</label>
-                    <input type="text" id="semester" name="semester"
-                           placeholder="e.g. 5th">
+                    <label for="semester">{{ icon('cap') }} Semester</label>
+                    <input type="text" id="semester" name="semester" placeholder="e.g. 5th">
                 </div>
-
             </div>
 
             <div class="input-group">
-                <label for="password">Password <span>*</span></label>
-                <input type="password" id="password" name="password"
-                       placeholder="Create a password" required>
+                <label for="password">{{ icon('lock') }} Password <span>*</span></label>
+                <input type="password" id="password" name="password" placeholder="Create a password" required>
             </div>
 
             <div class="input-group">
-                <label for="bio">Bio</label>
-                <textarea id="bio" name="bio" rows="4"
-                          placeholder="Tell us something about yourself"></textarea>
+                <label for="bio">{{ icon('note') }} Bio</label>
+                <textarea id="bio" name="bio" rows="4" placeholder="Tell us something about yourself"></textarea>
             </div>
 
-            <button type="submit" class="register-btn">
-                Register
-            </button>
+            <button type="submit" class="register-btn">Register</button>
 
         </form>
 

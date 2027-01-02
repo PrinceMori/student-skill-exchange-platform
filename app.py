@@ -55,6 +55,7 @@ def register():
         college = request.form.get("college", "")
         course = request.form.get("course", "")
         semester = request.form.get("semester", "")
+        bio = request.form.get("bio", "")
         password = request.form["password"]
 
         db = None
@@ -68,11 +69,11 @@ def register():
 
             cursor.execute("""
                 INSERT INTO students
-                (name, email, mobile, college, course, semester, password_hash)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                (name, email, mobile, college, course, semester, password_hash, bio)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """, (
                 name, email, mobile, college,
-                course, semester, password_hash
+                course, semester, password_hash, bio
             ))
 
             db.commit()
